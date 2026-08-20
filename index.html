@@ -1,0 +1,705 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>LITERA 文学人物原型测试</title>
+<style>
+/* ===== RESET & BASE ===== */
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{font-family:"Noto Serif SC","Songti SC","SimSun","STSong",serif;background:#1c1b19;color:#1c1b19;overflow-x:hidden}
+
+/* ===== PAGE SYSTEM ===== */
+.page{display:none;min-height:100vh}
+.page.active{display:block}
+
+/* ===== COVER ===== */
+.cover-dark{background:#1c1b19;padding:48px 24px 32px}
+.cover-label{font-size:11px;letter-spacing:5px;color:#c4a574;text-transform:uppercase;margin-bottom:12px}
+.cover-title{font-size:40px;font-weight:900;color:#f5f1e8;line-height:1.15;letter-spacing:1px;margin-bottom:12px}
+.cover-title span{font-weight:300;font-size:34px;display:block;margin-top:2px}
+.cover-desc{font-size:14px;color:#9a948a;line-height:1.7;font-weight:300;max-width:320px}
+.cover-feather{margin:22px 0 18px;display:inline-block}
+.cover-feather svg{width:24px;height:24px;stroke:#c4a574;fill:none;stroke-width:1.5}
+.cover-line{width:48px;height:1px;background:#c4a574;opacity:.35}
+
+.cover-body{background:#f5f1e8;border-radius:20px 20px 0 0;padding:28px 20px 100px;min-height:calc(100vh - 300px)}
+.cover-tag{display:inline-flex;border:1px solid #e5dfd3;border-radius:16px;padding:4px 12px;font-size:11px;color:#7a756d;margin-bottom:18px;background:rgba(255,255,255,.6)}
+.cover-h2{font-size:22px;font-weight:700;color:#1c1b19;line-height:1.35;margin-bottom:12px}
+.cover-p{font-size:13px;color:#7a756d;line-height:1.8;margin-bottom:22px}
+
+.stats-row{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:22px}
+.stat-box{background:#fff;border-radius:12px;padding:14px 6px;text-align:center;border:1px solid #e5dfd3}
+.stat-num{font-size:22px;font-weight:700;color:#1c1b19}
+.stat-label{font-size:10px;color:#9a948a;margin-top:4px}
+
+.features{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:16px}
+.feature-box{background:#fff;border-radius:12px;padding:14px 12px;border:1px solid #e5dfd3}
+.feature-icon{width:28px;height:28px;background:#1c1b19;border-radius:6px;display:flex;align-items:center;justify-content:center;margin-bottom:8px}
+.feature-icon svg{width:13px;height:13px;stroke:#f5f1e8;fill:none;stroke-width:2}
+.feature-title{font-size:13px;font-weight:600;color:#1c1b19;margin-bottom:4px}
+.feature-desc{font-size:11px;color:#9a948a;line-height:1.6}
+
+.cover-footer{font-size:10px;color:#9a948a;text-align:center;line-height:1.6;padding:0 8px}
+.cover-btn-wrap{position:fixed;bottom:0;left:0;right:0;background:#f5f1e8;padding:12px 20px 20px;z-index:100}
+.btn-main{width:100%;background:#1c1b19;color:#f5f1e8;border:none;border-radius:12px;padding:14px;font-size:14px;font-family:inherit;font-weight:500;letter-spacing:2px;cursor:pointer}
+
+/* ===== QUIZ ===== */
+.quiz-wrap{background:#1c1b19;min-height:100vh;display:flex;flex-direction:column}
+.quiz-header{padding:12px 16px;display:flex;align-items:center;gap:10px;position:sticky;top:0;background:#1c1b19;z-index:50}
+.back-btn{width:30px;height:30px;border-radius:50%;background:rgba(245,241,232,.08);border:none;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.back-btn svg{width:13px;height:13px;stroke:#f5f1e8;fill:none;stroke-width:2.5}
+.progress-bar{flex:1;height:3px;background:rgba(245,241,232,.08);border-radius:2px;overflow:hidden}
+.progress-fill{height:100%;background:#c4a574;border-radius:2px;transition:width .4s ease}
+.counter{font-size:11px;color:#9a948a;min-width:40px;text-align:right}
+.counter b{color:#f5f1e8;font-weight:500}
+
+.scene-bar{margin:4px 16px 10px;background:rgba(245,241,232,.04);border-radius:12px;padding:10px 14px;display:flex;align-items:center;gap:8px;border:1px solid rgba(245,241,232,.06)}
+.scene-icon{width:24px;height:24px;background:rgba(196,165,116,.12);border-radius:6px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.scene-icon svg{width:12px;height:12px;stroke:#c4a574;fill:none;stroke-width:1.5}
+.scene-label{font-size:8px;letter-spacing:2px;color:#c4a574;text-transform:uppercase;margin-bottom:1px}
+.scene-name{font-size:13px;color:#f5f1e8;font-weight:500}
+
+.quiz-card{flex:1;background:#f5f1e8;border-radius:20px 20px 0 0;padding:24px 18px 90px;overflow-y:auto}
+.chapter-label{font-size:9px;letter-spacing:3px;color:#a68b5b;margin-bottom:10px}
+.question-text{font-size:20px;font-weight:700;color:#1c1b19;line-height:1.45;margin-bottom:20px}
+
+.options-list{display:flex;flex-direction:column;gap:8px}
+.option-item{background:#fff;border:1.5px solid #e5dfd3;border-radius:12px;padding:14px 16px;display:flex;align-items:flex-start;gap:10px;cursor:pointer;transition:all .2s}
+.option-item:hover{border-color:#c4a574;transform:translateX(2px)}
+.option-item.selected{border-color:#c4a574;background:#faf6ee}
+.option-letter{width:24px;height:24px;border-radius:50%;border:1.5px solid #e5dfd3;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:600;color:#9a948a;flex-shrink:0;margin-top:1px;font-family:sans-serif}
+.option-item:hover .option-letter{border-color:#c4a574;color:#a68b5b}
+.option-item.selected .option-letter{background:#c4a574;border-color:#c4a574;color:#fff}
+.option-text{font-size:13.5px;color:#1c1b19;line-height:1.6;padding-top:1px}
+
+.quiz-footer{position:fixed;bottom:0;left:0;right:0;background:#f5f1e8;padding:8px 18px 20px;display:flex;gap:8px;z-index:100;border-top:1px solid #e5dfd3}
+.qbtn{flex:1;padding:12px;border-radius:10px;font-size:12px;font-family:inherit;font-weight:500;cursor:pointer;border:1.5px solid #e5dfd3;background:#fff;color:#1c1b19}
+.qbtn.primary{background:#1c1b19;color:#f5f1e8;border-color:#1c1b19}
+.qbtn:disabled{opacity:.35;cursor:not-allowed}
+
+/* ===== LOADING ===== */
+.loading-screen{display:none;position:fixed;inset:0;background:#1c1b19;z-index:300;flex-direction:column;align-items:center;justify-content:center;gap:18px}
+.loading-screen.show{display:flex}
+.load-feather{width:40px;height:40px}
+.load-feather svg{width:100%;height:100%;stroke:#c4a574;fill:none;stroke-width:1.5}
+.load-text{font-size:12px;color:#9a948a;letter-spacing:2px}
+
+/* ===== RESULT ===== */
+.result-header{padding:36px 20px 24px;text-align:center}
+.result-label{font-size:9px;letter-spacing:3px;color:#c4a574;margin-bottom:10px;text-transform:uppercase}
+.result-title{font-size:26px;font-weight:900;color:#f5f1e8;margin-bottom:4px;letter-spacing:2px}
+.result-sub{font-size:12px;color:#9a948a;margin-bottom:16px}
+.result-quote{font-size:12px;color:#c4a574;font-style:italic;line-height:1.7;max-width:300px;margin:0 auto;padding:0 10px}
+
+.result-body{background:#f5f1e8;border-radius:20px 20px 0 0;padding:28px 18px 80px}
+.radar-box{width:240px;height:240px;margin:0 auto 24px}
+.radar-box svg{width:100%;height:100%}
+
+.result-section{margin-bottom:22px}
+.section-header{display:flex;align-items:center;gap:6px;margin-bottom:10px}
+.section-dot{width:5px;height:5px;border-radius:50%;background:#c4a574}
+.section-title{font-size:14px;font-weight:700;color:#1c1b19;letter-spacing:.5px}
+.section-content{background:#fff;border-radius:12px;padding:14px;border:1px solid #e5dfd3;font-size:12.5px;line-height:1.85;color:#7a756d}
+
+.book-list{display:flex;flex-direction:column;gap:6px}
+.book-item{display:flex;align-items:center;gap:8px;padding:10px 12px;background:#faf8f5;border-radius:10px;border:1px solid #e5dfd3}
+.book-num{width:20px;height:20px;border-radius:50%;background:#c4a574;color:#fff;font-size:9px;font-weight:600;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-family:sans-serif}
+.book-name{font-size:12px;font-weight:600;color:#1c1b19}
+.book-author{font-size:10px;color:#9a948a;margin-top:1px}
+
+.result-footer{position:fixed;bottom:0;left:0;right:0;background:#f5f1e8;padding:8px 18px 20px;display:flex;gap:8px;z-index:100;border-top:1px solid #e5dfd3}
+
+@media(min-width:420px){.cover-title{font-size:46px}.cover-title span{font-size:38px}.question-text{font-size:22px}.result-title{font-size:30px}}
+</style>
+</head>
+<body>
+
+<!-- Loading -->
+<div class="loading-screen" id="loadingScreen">
+  <div class="load-feather"><svg viewBox="0 0 24 24"><path d="M20.24 12.24a6 6 0 0 0-8.49-8.49L5 10.5V19h8.5z"/><line x1="16" y1="8" x2="2" y2="22"/><line x1="17.5" y1="15" x2="9" y2="15"/></svg></div>
+  <div class="load-text">正在生成你的文学人格报告...</div>
+</div>
+
+<!-- Cover -->
+<div class="page active" id="pageCover">
+  <div class="cover-dark">
+    <div class="cover-label">Litera</div>
+    <h1 class="cover-title">LITERA<span>文学人物原型测试</span></h1>
+    <p class="cover-desc">从经典文学的叙事气质里，看见你的精神坐标与内在行动方式。</p>
+    <div class="cover-feather"><svg viewBox="0 0 24 24"><path d="M20.24 12.24a6 6 0 0 0-8.49-8.49L5 10.5V19h8.5z"/><line x1="16" y1="8" x2="2" y2="22"/><line x1="17.5" y1="15" x2="9" y2="15"/></svg></div>
+    <div class="cover-line"></div>
+  </div>
+  <div class="cover-body">
+    <div class="cover-tag">新测 · 文学人格</div>
+    <h2 class="cover-h2">这不是给你贴标签，而是帮你读懂自己的内在剧本</h2>
+    <p class="cover-p">你会回答 36 个轻场景问题，系统会根据你的选择生成一份文学感的自我观察报告。它适合用来做自我理解、内容分享和阅读延展，不作为医学诊断。</p>
+    <div class="stats-row">
+      <div class="stat-box"><div class="stat-num">36</div><div class="stat-label">题</div></div>
+      <div class="stat-box"><div class="stat-num">4~6</div><div class="stat-label">分钟</div></div>
+      <div class="stat-box"><div class="stat-num" style="font-size:15px;padding-top:3px">阅读式</div><div class="stat-label">报告</div></div>
+    </div>
+    <div class="features">
+      <div class="feature-box"><div class="feature-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg></div><div class="feature-title">看见精神坐标</div><div class="feature-desc">从局外感、清醒力、燃烧度、抗争度、漫游度理解你的内在倾向。</div></div>
+      <div class="feature-box"><div class="feature-icon"><svg viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg></div><div class="feature-title">匹配人物原型</div><div class="feature-desc">用文学人物做隐喻，帮助你更有画面感地理解自己。</div></div>
+      <div class="feature-box"><div class="feature-icon"><svg viewBox="0 0 24 24"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg></div><div class="feature-title">获得阅读推荐</div><div class="feature-desc">结果会给出适合你继续阅读和自我观察的精神食粮。</div></div>
+      <div class="feature-box"><div class="feature-icon"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M16 13H8"/><path d="M16 17H8"/><path d="M10 9H8"/></svg></div><div class="feature-title">生成完整解读</div><div class="feature-desc">包含灵魂素描、当代侧写、存在处方和相近原型。</div></div>
+    </div>
+    <p class="cover-footer">LITERA 是轻心理与文学人格测试，结果仅供自我观察、阅读推荐和内容分享参考，不作为医学诊断、心理咨询或治疗依据。</p>
+  </div>
+  <div class="cover-btn-wrap"><button class="btn-main" onclick="startQuiz()">开始测试 →</button></div>
+</div>
+
+<!-- Quiz -->
+<div class="page" id="pageQuiz">
+  <div class="quiz-wrap">
+    <div class="quiz-header">
+      <button class="back-btn" onclick="goPrev()" id="backBtn"><svg viewBox="0 0 24 24"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg></button>
+      <div class="progress-bar"><div class="progress-fill" id="progressFill" style="width:0%"></div></div>
+      <div class="counter"><b id="currentNum">1</b> / 36</div>
+    </div>
+    <div class="scene-bar">
+      <div class="scene-icon"><svg viewBox="0 0 24 24"><path d="M20.24 12.24a6 6 0 0 0-8.49-8.49L5 10.5V19h8.5z"/><line x1="16" y1="8" x2="2" y2="22"/><line x1="17.5" y1="15" x2="9" y2="15"/></svg></div>
+      <div><div class="scene-label">Scene</div><div class="scene-name" id="sceneName">舞会边缘</div></div>
+    </div>
+    <div class="quiz-card">
+      <div class="chapter-label" id="chapterLabel">CHAPTER 01</div>
+      <h2 class="question-text" id="questionText">在人很多的聚会里，你更像哪一种状态？</h2>
+      <div class="options-list" id="optionsList"></div>
+    </div>
+    <div class="quiz-footer">
+      <button class="qbtn" onclick="goPrev()" id="prevBtn">上一题</button>
+      <button class="qbtn primary" onclick="goNext()" id="nextBtn" disabled>下一题</button>
+    </div>
+  </div>
+</div>
+
+<!-- Result -->
+<div class="page" id="pageResult">
+  <div class="result-header">
+    <div class="result-label">YOUR LITERARY ARCHETYPE</div>
+    <h1 class="result-title" id="resultName">局外人</h1>
+    <div class="result-sub" id="resultEn">The Outsider</div>
+    <div class="result-quote" id="resultQuote">「今天，妈妈死了。也许是昨天，我不知道。」</div>
+  </div>
+  <div class="result-body">
+    <div class="radar-box" id="radarBox"><svg viewBox="0 0 240 240"></svg></div>
+    <div class="result-section">
+      <div class="section-header"><div class="section-dot"></div><div class="section-title">灵魂素描</div></div>
+      <div class="section-content" id="sectionSoul"></div>
+    </div>
+    <div class="result-section">
+      <div class="section-header"><div class="section-dot"></div><div class="section-title">当代侧写</div></div>
+      <div class="section-content" id="sectionModern"></div>
+    </div>
+    <div class="result-section">
+      <div class="section-header"><div class="section-dot"></div><div class="section-title">存在处方</div></div>
+      <div class="section-content" id="sectionRx"></div>
+    </div>
+    <div class="result-section">
+      <div class="section-header"><div class="section-dot"></div><div class="section-title">相近原型</div></div>
+      <div class="section-content" id="sectionLike"></div>
+    </div>
+    <div class="result-section">
+      <div class="section-header"><div class="section-dot"></div><div class="section-title">阅读推荐</div></div>
+      <div class="book-list" id="bookList"></div>
+    </div>
+  </div>
+  <div class="result-footer">
+    <button class="qbtn" onclick="shareResult()">分享结果</button>
+    <button class="qbtn primary" onclick="restartQuiz()">再测一次</button>
+  </div>
+</div>
+<script>
+// ===== 36 QUESTIONS =====
+var questions = [
+  {chapter:"CHAPTER 01", scene:"舞会边缘", text:"在人很多的聚会里，你更像哪一种状态？", options:[
+    {text:"先观察气氛，确认自己是否真的想加入。", dim:"outsider"},
+    {text:"很快找到能聊的人，但会保留一点判断。", dim:"clarity"},
+    {text:"被某个细节点燃，开始投入其中。", dim:"passion"},
+    {text:"如果场面虚伪，会忍不住想拆穿或离开。", dim:"rebellion"}]},
+  {chapter:"CHAPTER 01", scene:"深夜书房", text:"独处时，你更倾向于哪种状态？", options:[
+    {text:"让思绪自由漫游，不设定目的地。", dim:"wandering"},
+    {text:"整理思路，分析最近的某个困惑。", dim:"clarity"},
+    {text:"感受孤独本身，不急着填满它。", dim:"outsider"},
+    {text:"沉浸在一本书或音乐里，忘记时间。", dim:"passion"}]},
+  {chapter:"CHAPTER 01", scene:"旧友重逢", text:"多年未见的朋友变了，你的第一反应是？", options:[
+    {text:"默默观察，判断这段关系还值不值得维系。", dim:"clarity"},
+    {text:"感到疏离，但礼貌地保持距离。", dim:"outsider"},
+    {text:"试图找回曾经的默契，哪怕只是片刻。", dim:"passion"},
+    {text:"如果变得功利，会果断减少来往。", dim:"rebellion"}]},
+  {chapter:"CHAPTER 02", scene:"情书未寄", text:"面对心动的人，你更可能？", options:[
+    {text:"反复斟酌，在表达与沉默之间徘徊。", dim:"clarity"},
+    {text:"保持距离观察，不确定对方是否值得投入。", dim:"outsider"},
+    {text:"被情感驱使，哪怕知道可能没有结果。", dim:"passion"},
+    {text:"如果对方不真诚，宁愿独自离开。", dim:"rebellion"}]},
+  {chapter:"CHAPTER 02", scene:"争吵之后", text:"关系出现裂痕，你通常会？", options:[
+    {text:"冷静分析问题的根源，寻找解决方案。", dim:"clarity"},
+    {text:"需要独处空间，等情绪沉淀后再沟通。", dim:"outsider"},
+    {text:"情绪激烈地表达，事后又感到后悔。", dim:"passion"},
+    {text:"如果对方不认错，宁可结束这段关系。", dim:"rebellion"}]},
+  {chapter:"CHAPTER 02", scene:"离别站台", text:"送别重要的人，你的感受更接近？", options:[
+    {text:"强烈的伤感，仿佛一部分自己被带走。", dim:"passion"},
+    {text:"平静的接受，知道聚散是常态。", dim:"clarity"},
+    {text:"淡淡的疏离感，不习惯过于浓烈的告别。", dim:"outsider"},
+    {text:"想象自己踏上新的旅程，反而有些期待。", dim:"wandering"}]},
+  {chapter:"CHAPTER 03", scene:"空白稿纸", text:"面对创作瓶颈，你会？", options:[
+    {text:"放下笔出去走走，让灵感自然浮现。", dim:"wandering"},
+    {text:"硬撑下去，相信突破就在坚持之后。", dim:"rebellion"},
+    {text:"分析瓶颈的原因，制定新的创作计划。", dim:"clarity"},
+    {text:"等待某个情绪或画面突然击中自己。", dim:"passion"}]},
+  {chapter:"CHAPTER 03", scene:"会议室里", text:"团队决策时，你更倾向于？", options:[
+    {text:"提出不同意见，哪怕与大多数人相悖。", dim:"rebellion"},
+    {text:"站在一旁观察，等看清局势再发言。", dim:"outsider"},
+    {text:"理性分析利弊，给出最合理的方案。", dim:"clarity"},
+    {text:"被某个创意点燃，热情地推动它实现。", dim:"passion"}]},
+  {chapter:"CHAPTER 03", scene:"深夜加班", text:"工作到很晚，你的动力来自？", options:[
+    {text:"对完美的执念，不允许自己敷衍。", dim:"clarity"},
+    {text:"对某件事纯粹的热爱，不计回报。", dim:"passion"},
+    {text:"不想输给某种标准或他人的期待。", dim:"rebellion"},
+    {text:"享受深夜的安静，仿佛世界只剩自己。", dim:"outsider"}]},
+  {chapter:"CHAPTER 04", scene:"十字路口", text:"人生重大选择面前，你更依赖？", options:[
+    {text:"理性权衡，列出所有可能的后果。", dim:"clarity"},
+    {text:"跟随直觉，哪怕别人不理解。", dim:"wandering"},
+    {text:"内心强烈的渴望，不计代价地追求。", dim:"passion"},
+    {text:"反抗世俗的标准，走一条少有人走的路。", dim:"rebellion"}]},
+  {chapter:"CHAPTER 04", scene:"暴风雨中", text:"遭遇突发危机，你的反应是？", options:[
+    {text:"迅速冷静下来，寻找最理性的应对方式。", dim:"clarity"},
+    {text:"内心涌起一股对抗命运的斗志。", dim:"rebellion"},
+    {text:"感到兴奋，仿佛生活终于不再平淡。", dim:"passion"},
+    {text:"抽离出来观察，仿佛在看一场电影。", dim:"outsider"}]},
+  {chapter:"CHAPTER 04", scene:"悬崖边缘", text:"被逼到绝境，你会？", options:[
+    {text:"背水一战，宁可毁灭也不屈服。", dim:"rebellion"},
+    {text:"冷静寻找退路，保存实力等待时机。", dim:"clarity"},
+    {text:"在极限中感受到某种奇异的美。", dim:"passion"},
+    {text:"接受现实，相信山穷水尽会有转机。", dim:"wandering"}]},
+  {chapter:"CHAPTER 05", scene:"咖啡馆窗", text:"看着街景发呆时，你在想？", options:[
+    {text:"每个路人都有自己的故事，我在旁观。", dim:"outsider"},
+    {text:"如果我是他们，人生会有什么不同。", dim:"wandering"},
+    {text:"分析人群的流动规律和行为模式。", dim:"clarity"},
+    {text:"某个画面触发了强烈的情绪或回忆。", dim:"passion"}]},
+  {chapter:"CHAPTER 05", scene:"博物馆内", text:"面对古老文物，你感受到？", options:[
+    {text:"时间的浩瀚，个体生命的渺小与短暂。", dim:"wandering"},
+    {text:"与古人某种隐秘的连接，跨越时空。", dim:"passion"},
+    {text:"思考文明演变的逻辑和历史规律。", dim:"clarity"},
+    {text:"一种疏离感，仿佛这一切与我无关。", dim:"outsider"}]},
+  {chapter:"CHAPTER 05", scene:"雨夜独思", text:"深夜听雨，你的状态更接近？", options:[
+    {text:"沉浸在自己的思绪里，与外界隔绝。", dim:"outsider"},
+    {text:"被雨声触动，产生强烈的情感波动。", dim:"passion"},
+    {text:"听雨的节奏，感受自然的秩序。", dim:"clarity"},
+    {text:"想象自己身在远方某个陌生的城市。", dim:"wandering"}]},
+  {chapter:"CHAPTER 06", scene:"排队等待", text:"有人插队，你的反应是？", options:[
+    {text:"直接指出，维护规则和公平。", dim:"rebellion"},
+    {text:"默默观察，判断对方是否故意。", dim:"clarity"},
+    {text:"虽然不满，但懒得为此耗费精力。", dim:"outsider"},
+    {text:"情绪被点燃，可能当场爆发。", dim:"passion"}]},
+  {chapter:"CHAPTER 06", scene:"新环境", text:"进入陌生规则体系，你会？", options:[
+    {text:"先观察规则背后的逻辑，再决定如何行动。", dim:"clarity"},
+    {text:"保持疏离，不急于融入任何体系。", dim:"outsider"},
+    {text:"如果规则不合理，会想办法打破它。", dim:"rebellion"},
+    {text:"把新环境当作冒险，兴奋于未知的可能。", dim:"wandering"}]},
+  {chapter:"CHAPTER 06", scene:"约定俗成", text:"面对不合理传统，你倾向于？", options:[
+    {text:"质疑其存在的必要性，公开表达反对。", dim:"rebellion"},
+    {text:"理性分析传统的形成原因和现实意义。", dim:"clarity"},
+    {text:"内心反感，但表面保持沉默。", dim:"outsider"},
+    {text:"用自己的方式绕过它，走自己的路。", dim:"wandering"}]},
+  {chapter:"CHAPTER 07", scene:"宝藏地图", text:"发现未知机遇，你会？", options:[
+    {text:"兴奋地想立刻出发，探索未知领域。", dim:"wandering"},
+    {text:"先评估风险，制定详细的行动计划。", dim:"clarity"},
+    {text:"被某种直觉牵引，相信命运自有安排。", dim:"passion"},
+    {text:"如果意味着向权威妥协，宁可放弃。", dim:"rebellion"}]},
+  {chapter:"CHAPTER 07", scene:"镜中自己", text:"面对真实自我，你更常感到？", options:[
+    {text:"清醒的认知，接纳优点与缺陷。", dim:"clarity"},
+    {text:"与世界的疏离，仿佛在看一个陌生人。", dim:"outsider"},
+    {text:"强烈的自我，不愿被任何标签定义。", dim:"rebellion"},
+    {text:"渴望突破现状，去往更辽阔的地方。", dim:"wandering"}]},
+  {chapter:"CHAPTER 07", scene:"远方来信", text:"收到改变生活的邀请，你会？", options:[
+    {text:"心动不已，渴望立刻踏上新的旅程。", dim:"wandering"},
+    {text:"理性分析利弊，不会轻易被冲动左右。", dim:"clarity"},
+    {text:"被情感驱使，哪怕前路未知也愿意尝试。", dim:"passion"},
+    {text:"如果意味着放弃自我，会果断拒绝。", dim:"rebellion"}]},
+  {chapter:"CHAPTER 08", scene:"旧照片", text:"翻看过去的照片，你感受到？", options:[
+    {text:"淡淡的 nostalgia，但知道回不去了。", dim:"outsider"},
+    {text:"强烈的情感涌上心头，仿佛昨日重现。", dim:"passion"},
+    {text:"分析自己这些年的变化和成长轨迹。", dim:"clarity"},
+    {text:"想象如果当初做了不同选择，现在会在哪里。", dim:"wandering"}]},
+  {chapter:"CHAPTER 08", scene:"季节更替", text:"一年又过去，你的感受是？", options:[
+    {text:"时间循环往复，人在其中渺小如尘埃。", dim:"wandering"},
+    {text:"清点这一年的得失，规划下一年。", dim:"clarity"},
+    {text:"对流逝的时光有一种诗意的伤感。", dim:"passion"},
+    {text:"无甚特别，日子本就如此流逝。", dim:"outsider"}]},
+  {chapter:"CHAPTER 08", scene:"遗忘角落", text:"发现过去的痕迹，你会？", options:[
+    {text:"陷入回忆，被过去的情绪重新包围。", dim:"passion"},
+    {text:"冷静审视，把它当作成长的证据。", dim:"clarity"},
+    {text:"感到一种时空错位的奇妙，仿佛穿越。", dim:"wandering"},
+    {text:"淡淡的疏离，那似乎是另一个人的故事。", dim:"outsider"}]},
+  {chapter:"CHAPTER 09", scene:"长途列车", text:"在旅途中，你更享受？", options:[
+    {text:"窗外不断变化的风景和未知的下一站。", dim:"wandering"},
+    {text:"车厢里的观察，看陌生人的故事。", dim:"outsider"},
+    {text:"独自沉思，整理内心的思绪。", dim:"clarity"},
+    {text:"与陌生人短暂而热烈的交谈。", dim:"passion"}]},
+  {chapter:"CHAPTER 09", scene:"饥饿时刻", text:"身体的需求与目标冲突时？", options:[
+    {text:"听从身体，相信本能比理性更诚实。", dim:"passion"},
+    {text:"理性判断，哪个选择对长远更有利。", dim:"clarity"},
+    {text:"无所谓，身体只是灵魂的临时居所。", dim:"outsider"},
+    {text:"如果目标值得，可以暂时忍耐。", dim:"rebellion"}]},
+  {chapter:"CHAPTER 09", scene:"疼痛记忆", text:"身体记得的伤痛让你？", options:[
+    {text:"更深刻地感受到自己活着。", dim:"passion"},
+    {text:"分析疼痛的来源，寻找疗愈方法。", dim:"clarity"},
+    {text:"与疼痛保持距离，仿佛它不属于我。", dim:"outsider"},
+    {text:"激发斗志，不向身体的软弱屈服。", dim:"rebellion"}]},
+  {chapter:"CHAPTER 10", scene:"沉默时刻", text:"该说话却选择沉默，因为？", options:[
+    {text:"觉得说了也没用，没人真正理解。", dim:"outsider"},
+    {text:"在思考最准确的表达方式。", dim:"clarity"},
+    {text:"沉默本身就是一种态度或抗议。", dim:"rebellion"},
+    {text:"情绪太满，反而说不出话来。", dim:"passion"}]},
+  {chapter:"CHAPTER 10", scene:"写信时刻", text:"给未来的自己写信，你会写？", options:[
+    {text:"对远方和未知的期待与想象。", dim:"wandering"},
+    {text:"对当下困惑的梳理和分析。", dim:"clarity"},
+    {text:"此刻最强烈的情感和愿望。", dim:"passion"},
+    {text:"不必写，未来的我自有答案。", dim:"outsider"}]},
+  {chapter:"CHAPTER 10", scene:"被误解时", text:"别人不懂你，你的反应是？", options:[
+    {text:"懒得解释，被误解是表达者的宿命。", dim:"outsider"},
+    {text:"激烈地辩解，直到对方理解为止。", dim:"passion"},
+    {text:"冷静分析误解的根源，寻找沟通方式。", dim:"clarity"},
+    {text:"如果价值观不同，不必强求理解。", dim:"rebellion"}]},
+  {chapter:"CHAPTER 11", scene:"海边独处", text:"面对大海，你感受到？", options:[
+    {text:"无限的自由，渴望扬帆远航。", dim:"wandering"},
+    {text:"自身的渺小，与宇宙的浩瀚相比。", dim:"outsider"},
+    {text:"潮起潮落的规律，自然的秩序。", dim:"clarity"},
+    {text:"强烈的情感，仿佛大海懂你的心事。", dim:"passion"}]},
+  {chapter:"CHAPTER 11", scene:"森林迷路", text:"在未知路径上，你会？", options:[
+    {text:"兴奋于探索，不急着找到出口。", dim:"wandering"},
+    {text:"冷静分析方位，制定脱困计划。", dim:"clarity"},
+    {text:"被森林的神秘氛围深深吸引。", dim:"passion"},
+    {text:"如果被迫走这条路，会反抗命运。", dim:"rebellion"}]},
+  {chapter:"CHAPTER 11", scene:"城市高楼", text:"俯瞰人群，你的想法是？", options:[
+    {text:"每个人都在自己的轨道上，互不干涉。", dim:"outsider"},
+    {text:"城市的运转有其规律和逻辑。", dim:"clarity"},
+    {text:"渴望跳出这个系统，去更广阔的天地。", dim:"wandering"},
+    {text:"对人群的喧嚣既向往又排斥。", dim:"passion"}]},
+  {chapter:"CHAPTER 12", scene:"故事结尾", text:"一本书读完，你更在意？", options:[
+    {text:"结局是否合乎逻辑，伏笔是否回收。", dim:"clarity"},
+    {text:"故事结束后，角色们去了哪里。", dim:"wandering"},
+    {text:"阅读过程中情感的起伏和共鸣。", dim:"passion"},
+    {text:"合上书的瞬间，与故事保持疏离。", dim:"outsider"}]},
+  {chapter:"CHAPTER 12", scene:"谢幕时刻", text:"人生某个阶段结束，你？", options:[
+    {text:"仪式感地告别，然后期待新的开始。", dim:"passion"},
+    {text:"冷静总结得失，为下一阶段做准备。", dim:"clarity"},
+    {text:"淡淡的惆怅，但知道必须前行。", dim:"wandering"},
+    {text:"如果这个阶段是被迫结束，心有不甘。", dim:"rebellion"}]},
+  {chapter:"CHAPTER 12", scene:"晨光初现", text:"新的一天开始，你期待？", options:[
+    {text:"今天会有什么意外的惊喜或相遇。", dim:"passion"},
+    {text:"按照计划推进，完成既定目标。", dim:"clarity"},
+    {text:"未知的冒险，不设限的可能。", dim:"wandering"},
+    {text:"和昨天一样平静，没有波澜也好。", dim:"outsider"}]}
+];
+
+// ===== ARCHETYPES =====
+var archetypes = {
+  outsider: {
+    name: "局外人", en: "The Outsider",
+    quote: "「今天，妈妈死了。也许是昨天，我不知道。」—— 加缪《局外人》",
+    soul: "你与世界之间始终隔着一层透明的玻璃。你能看见一切，听得见一切，甚至参与其中，但内心深处总有一个角落保持疏离。你不是冷漠，只是无法全然融入任何一场狂欢。你的清醒让你孤独，而你的孤独又让你更加清醒。你像默尔索一样，拒绝在母亲的葬礼上表演悲伤；像卡夫卡的K一样，在城堡外徘徊却不得其门而入。你的存在本身，就是对世界的一种温柔质疑。",
+    modern: "你可能是朋友眼中最'难懂'的人。你不热衷社交，但也不排斥；你不愤世嫉俗，但也不盲从。你倾向于INTP或INFP的人格特质，喜欢用观察代替参与。在社交媒体上，你更多是潜水者而非发声者。你对'氛围'和'仪式感'有一种天然的抗体，这让你在人群中显得独特，有时甚至显得不合时宜。",
+    rx: "不必强迫自己融入。你的疏离不是缺陷，而是一种珍贵的视角。试着找到那些不需要你表演的关系，在那里，沉默也是被允许的。同时，偶尔允许自己跨过那层玻璃——不是每次都行，但偶尔一次，你会发现世界的温度比你想象的要暖。",
+    similar: "默尔索（《局外人》）、K（《城堡》）、渡边（《挪威的森林》）、霍尔顿（《麦田里的守望者》）",
+    books: [
+      {name:"《局外人》", author:"阿尔贝·加缪"},
+      {name:"《城堡》", author:"弗兰茨·卡夫卡"},
+      {name:"《挪威的森林》", author:"村上春树"},
+      {name:"《麦田里的守望者》", author:"J.D.塞林格"},
+      {name:"《地下室手记》", author:"陀思妥耶夫斯基"}
+    ]
+  },
+  clarity: {
+    name: "清醒者", en: "The Awakened",
+    quote: "「生存还是毁灭，这是一个值得考虑的问题。」—— 莎士比亚《哈姆雷特》",
+    soul: "你的目光如手术刀般精准，能穿透表象直抵本质。你不轻易被情绪左右，也不被世俗的标准绑架。你像哈姆雷特一样，在行动前反复审视；像福尔摩斯一样，从细节中拼凑真相。但这种清醒也是一种负担——你看懂了太多，所以难以简单地快乐。你的大脑是一台永不停歇的分析仪，即使在梦中，也在寻找答案。",
+    modern: "你是朋友中的'智囊'和'人间清醒'。当大家被情绪裹挟时，你总能冷静地指出问题的核心。你倾向于INTJ或ISTJ的人格特质，重视逻辑和证据。你可能在学术、研究、策略规划等领域表现出色。但你的过度理性有时会让你显得冷漠，尤其是在亲密关系中，对方可能更需要情感共鸣而非解决方案。",
+    rx: "过度清醒是一种负担，偶尔允许自己'糊涂'一下。不是所有问题都需要答案，不是所有局面都需要分析。试着在理性与感性之间找到平衡——有时候，跟随心跳做一次不理智的决定，也是一种必要的体验。",
+    similar: "哈姆雷特（《哈姆雷特》）、福尔摩斯（《福尔摩斯探案集》）、达西先生（《傲慢与偏见》）、皮埃尔（《战争与和平》）",
+    books: [
+      {name:"《哈姆雷特》", author:"威廉·莎士比亚"},
+      {name:"《福尔摩斯探案集》", author:"阿瑟·柯南·道尔"},
+      {name:"《傲慢与偏见》", author:"简·奥斯汀"},
+      {name:"《战争与和平》", author:"列夫·托尔斯泰"},
+      {name:"《1984》", author:"乔治·奥威尔"}
+    ]
+  },
+  passion: {
+    name: "燃烧者", en: "The Burning One",
+    quote: "「我越是孤独，越是没有朋友，越是没有支持，我就得越尊重我自己。」—— 勃朗特《简·爱》",
+    soul: "你是一团不肯熄灭的火。你爱得浓烈，痛得深刻，活得鲜明。你像安娜·卡列尼娜一样，为了爱情可以抛弃一切；像罗密欧与朱丽叶一样，相信爱能战胜死亡。你的情感强度让周围的人有时感到窒息，但你无法控制自己——你的心脏跳动得太用力，你的血液流淌得太滚烫。你宁可燃烧殆尽，也不愿在温水中慢慢冷却。",
+    modern: "你是朋友圈中的'情绪担当'和'浪漫主义者'。你倾向于ENFP或ESFP的人格特质，活在当下，感受强烈。你可能在艺术、创作、表演等领域有天赋。但你的情绪波动也可能让你陷入内耗，尤其是在关系受挫或创作瓶颈时。你渴望被理解，但你的浓烈有时让人望而却步。",
+    rx: "允许自己燃烧，但记得保留灰烬。最持久的火焰不是最猛烈的，而是最懂得呼吸的。试着在激情与克制之间找到节奏——不是熄灭火焰，而是学会调节它的温度。同时，找到那些能承接你情感的人，而不是试图稀释自己。",
+    similar: "安娜·卡列尼娜（《安娜·卡列尼娜》）、罗密欧（《罗密欧与朱丽叶》）、包法利夫人（《包法利夫人》）、少年维特（《少年维特之烦恼》）",
+    books: [
+      {name:"《安娜·卡列尼娜》", author:"列夫·托尔斯泰"},
+      {name:"《包法利夫人》", author:"福楼拜"},
+      {name:"《少年维特之烦恼》", author:"歌德"},
+      {name:"《罗密欧与朱丽叶》", author:"威廉·莎士比亚"},
+      {name:"《红与黑》", author:"司汤达"}
+    ]
+  },
+  rebellion: {
+    name: "反抗者", en: "The Rebel",
+    quote: "「一个人可以被毁灭，但不能被打败。」—— 海明威《老人与海》",
+    soul: "你的脊背里有一根不会弯曲的骨头。你不向权威低头，不向世俗妥协，不向命运认输。你像简·爱一样，在阁楼里也要喊出平等的宣言；像老人圣地亚哥一样，面对鲨鱼群也要战斗到最后一刻。你的反抗可能看起来固执甚至偏执，但那是你存在的证明——如果失去了反抗，你就失去了自己。",
+    modern: "你是人群中的'刺头'和'正义使者'。你倾向于ENTJ或ESTJ的人格特质，有强烈的价值观和原则底线。你可能在维权、创业、社会运动等领域表现突出。但你的对抗性也可能让你树敌过多，尤其是在需要妥协和合作的场合。你讨厌虚伪，但有时过于直接的表达方式会伤害无辜。",
+    rx: "不是每座山都需要翻越，不是每道墙都需要撞破。学会区分'值得反抗的'和'可以绕过的'，是一种更高级的智慧。你的力量很珍贵，不要浪费在无谓的消耗上。同时，偶尔允许自己柔软——反抗者也需要港湾。",
+    similar: "简·爱（《简·爱》）、圣地亚哥（《老人与海》）、霍尔顿（《麦田里的守望者》）、于连（《红与黑》）",
+    books: [
+      {name:"《简·爱》", author:"夏洛蒂·勃朗特"},
+      {name:"《老人与海》", author:"欧内斯特·海明威"},
+      {name:"《麦田里的守望者》", author:"J.D.塞林格"},
+      {name:"《1984》", author:"乔治·奥威尔"},
+      {name:"《罪与罚》", author:"陀思妥耶夫斯基"}
+    ]
+  },
+  wandering: {
+    name: "漫游者", en: "The Wanderer",
+    quote: "「只有用心才能看得清。实质性的东西，用眼睛是看不见的。」—— 圣埃克苏佩里《小王子》",
+    soul: "你的灵魂没有固定的地址。你像小王子一样，在星际间寻找驯服的意义；像奥德修斯一样，在归乡的路上被无数风景诱惑。你不属于任何地方，也因此属于 everywhere。你对'家'的概念很模糊——家不是一个地点，而是一种感觉，一种在某个瞬间与世界和谐共振的体验。你的脚步停不下来，因为前方总有未知的召唤。",
+    modern: "你是朋友眼中的'自由灵魂'和'永远在路上的人'。你倾向于ENFP或ENTP的人格特质，好奇心旺盛，讨厌重复和束缚。你可能在旅行、写作、跨文化交流等领域如鱼得水。但你的不安定也可能让你难以建立深厚的关系和长期的事业。你总是向往远方，却可能忽略了脚下的风景。",
+    rx: "漂泊不是逃避，是另一种扎根。但请记得，漫游者也需要一个可以回头的坐标。试着在某处停留得久一点，不是为了定居，而是为了更深入地体验。最深的风景不在远方，而在你决定认真凝视的此刻。",
+    similar: "小王子（《小王子》）、奥德修斯（《奥德赛》）、鲁滨逊（《鲁滨逊漂流记》）、堂吉诃德（《堂吉诃德》）",
+    books: [
+      {name:"《小王子》", author:"圣埃克苏佩里"},
+      {name:"《奥德赛》", author:"荷马"},
+      {name:"《鲁滨逊漂流记》", author:"丹尼尔·笛福"},
+      {name:"《堂吉诃德》", author:"塞万提斯"},
+      {name:"《格列佛游记》", author:"乔纳森·斯威夫特"}
+    ]
+  }
+};
+
+var combos = {
+  "outsider-clarity": {name:"透明的墙", en:"The Glass Wall", quote:"「我望着镜子，不知镜中人与我孰真孰假。」", soul:"你既清醒又疏离，像一面透明的墙——你能看透一切，却不愿被看透。你比纯粹的局外人多了一份理性的锋利，比纯粹的清醒者多了一份情感的隔阂。你在人群中观察，在观察中分析，在分析中愈发孤独。", modern:"你是高敏感与高理性的矛盾体。你擅长洞察人心，却难以建立真正的亲密。", rx:"试着让墙变得柔软一些，不是拆除，而是开一扇窗。", similar:"默尔索、哈姆雷特、达西先生", books:[{name:"《局外人》", author:"加缪"},{name:"《哈姆雷特》", author:"莎士比亚"},{name:"《傲慢与偏见》", author:"简·奥斯汀"}]},
+  "outsider-passion": {name:"孤岛上的火焰", en:"Fire on the Island", quote:"「我独自燃烧，不为照亮谁，只为证明自己存在。」", soul:"你是孤岛上的火焰，热烈而孤独。你渴望被理解，却又推开每一个试图靠近的人。你的情感浓烈到让人窒息，但你的疏离又让人无法触及。这种矛盾让你痛苦，也让你独特。", modern:"你是'高功能抑郁'的典型——表面正常，内心翻涌。", rx:"允许别人看见你的火焰，也允许他们靠近取暖。", similar:"村上春树角色、包法利夫人", books:[{name:"《挪威的森林》", author:"村上春树"},{name:"《包法利夫人》", author:"福楼拜"},{name:"《人间失格》", author:"太宰治"}]},
+  "outsider-wandering": {name:"星际旅人", en:"The Star Traveler", quote:"「我在星际间流浪，寻找一颗能停泊的心。」", soul:"你是最彻底的漂泊者——不仅在空间中漫游，在情感上也保持距离。你像小王子一样，在无数星球间流浪，却找不到真正属于自己的那一朵玫瑰。你的疏离让你的旅程更加自由，也更加寂寞。", modern:"你是数字游民和'永久 outsider'的结合体。", rx:"偶尔降落，哪怕只是短暂停留。", similar:"小王子、鲁滨逊", books:[{name:"《小王子》", author:"圣埃克苏佩里"},{name:"《鲁滨逊漂流记》", author:"笛福"},{name:"《在路上》", author:"凯鲁亚克"}]},
+  "clarity-passion": {name:"理性的火焰", en:"Rational Fire", quote:"「我用理智点燃火焰，又用火焰灼烧理智。」", soul:"你既渴望燃烧，又害怕失控。你在感性与理性之间反复拉扯，像安娜·卡列尼娜在日记中分析自己的爱情。你的痛苦来自于看得太清，却又无法停止感受。", modern:"你是'清醒的恋爱脑'——知道不该，但忍不住。", rx:"不必消灭火焰，学会与它共处。", similar:"安娜·卡列尼娜、少年维特", books:[{name:"《安娜·卡列尼娜》", author:"托尔斯泰"},{name:"《少年维特之烦恼》", author:"歌德"},{name:"《红与黑》", author:"司汤达"}]},
+  "clarity-rebellion": {name:"忧郁的王子", en:"The Melancholy Prince", quote:"「我反抗，因为我看懂了这世界的荒谬。」", soul:"你的反抗不是盲目的愤怒，而是清醒后的拒绝。你像哈姆雷特一样，看透了宫廷的虚伪，所以宁愿用延宕来对抗。你的反抗是优雅的、有节制的，也因此更加持久。", modern:"你是'知识分子型反抗者'，用思想而非行动改变世界。", rx:"行动与思考同样重要，别让完美的分析 paralysis 了你的脚步。", similar:"哈姆雷特、简·爱", books:[{name:"《哈姆雷特》", author:"莎士比亚"},{name:"《简·爱》", author:"勃朗特"},{name:"《1984》", author:"奥威尔"}]},
+  "clarity-wandering": {name:"地图绘制者", en:"The Cartographer", quote:"「我绘制地图，不是为了到达，而是为了理解。」", soul:"你用理性的目光丈量世界，用漫游的脚步验证思考。你像福尔摩斯一样，在城市的街巷中寻找线索；像格列佛一样，用冷静的笔触记录奇异国度。你的旅程是有目的的探索，而非漫无目的的流浪。", modern:"你是'学者型旅行者'，用研究的态度对待人生。", rx:"偶尔放下地图，让迷路也成为一种体验。", similar:"福尔摩斯、格列佛", books:[{name:"《福尔摩斯探案集》", author:"柯南·道尔"},{name:"《格列佛游记》", author:"斯威夫特"},{name:"《瓦尔登湖》", author:"梭罗"}]},
+  "passion-rebellion": {name:"毁灭的美", en:"Beautiful Destruction", quote:"「我宁可燃烧殆尽，也不愿在黑暗中苟活。」", soul:"你是最激烈的灵魂，用反抗点燃火焰，用火焰照亮黑暗。你像安娜一样，为了爱情对抗整个社会；像老人圣地亚哥一样，在绝望中保持尊严。你的存在本身就是一场壮烈的演出。", modern:"你是'悲剧英雄'的现代版，在平凡生活中寻找史诗感。", rx:"学会在燃烧与保存之间找到平衡，最持久的光来自稳定的燃烧。", similar:"安娜·卡列尼娜、圣地亚哥", books:[{name:"《安娜·卡列尼娜》", author:"托尔斯泰"},{name:"《老人与海》", author:"海明威"},{name:"《红与黑》", author:"司汤达"}]},
+  "passion-wandering": {name:"追风筝的人", en:"The Kite Chaser", quote:"「我追逐的不是风筝，而是风本身。」", soul:"你是最自由的灵魂，被热情驱动，向未知奔跑。你像堂吉诃德一样，为了理想可以对抗风车；像奥德修斯一样，被无数风景诱惑却永不停歇。你的生命是一场永无止境的追逐。", modern:"你是'理想主义冒险家'，在现实与梦想之间永远选择后者。", rx:"风筝需要线，梦想需要锚。偶尔回头看看，那些被你抛下的人也在等你。", similar:"堂吉诃德、奥德修斯", books:[{name:"《堂吉诃德》", author:"塞万提斯"},{name:"《奥德赛》", author:"荷马"},{name:"《追风筝的人》", author:"胡赛尼"}]},
+  "rebellion-wandering": {name:"自由的骑士", en:"The Free Knight", quote:"「我不为王国而战，只为心中的正义。」", soul:"你反抗一切束缚，无论是社会的规则还是内心的恐惧。你像堂吉诃德一样，用长矛挑战风车；像霍尔顿一样，守护孩子们不掉下悬崖。你的反抗不是为了胜利，而是为了证明自由的可能。", modern:"你是'无政府主义者'的浪漫版本，用行动而非口号追求自由。", rx:"自由不是逃避责任，而是选择承担。找到值得你守护的东西，反抗才有意义。", similar:"堂吉诃德、霍尔顿", books:[{name:"《堂吉诃德》", author:"塞万提斯"},{name:"《麦田里的守望者》", author:"塞林格"},{name:"《在路上》", author:"凯鲁亚克"}]}
+};
+
+// ===== APP LOGIC =====
+var currentQuestion = 0;
+var answers = [];
+
+function startQuiz() {
+  document.getElementById('pageCover').classList.remove('active');
+  document.getElementById('pageQuiz').classList.add('active');
+  currentQuestion = 0;
+  answers = new Array(questions.length);
+  for (var i = 0; i < answers.length; i++) answers[i] = -1;
+  renderQuestion();
+}
+
+function renderQuestion() {
+  var q = questions[currentQuestion];
+  document.getElementById('currentNum').textContent = currentQuestion + 1;
+  document.getElementById('progressFill').style.width = ((currentQuestion + 1) / questions.length * 100) + '%';
+  document.getElementById('chapterLabel').textContent = q.chapter;
+  document.getElementById('sceneName').textContent = q.scene;
+  document.getElementById('questionText').textContent = q.text;
+
+  var list = document.getElementById('optionsList');
+  list.innerHTML = '';
+
+  for (var i = 0; i < q.options.length; i++) {
+    var div = document.createElement('div');
+    var cls = 'option-item';
+    if (answers[currentQuestion] === i) cls += ' selected';
+    div.className = cls;
+    div.onclick = (function(idx) { return function() { selectOption(idx); }; })(i);
+    div.innerHTML = '<div class="option-letter">' + String.fromCharCode(65 + i) + '</div>' +
+                    '<div class="option-text">' + q.options[i].text + '</div>';
+    list.appendChild(div);
+  }
+
+  document.getElementById('prevBtn').disabled = (currentQuestion === 0);
+  document.getElementById('prevBtn').textContent = (currentQuestion === 0) ? '退出测试' : '上一题';
+  document.getElementById('nextBtn').disabled = (answers[currentQuestion] === -1);
+  document.getElementById('nextBtn').textContent = (currentQuestion === questions.length - 1) ? '查看结果' : '下一题';
+}
+
+function selectOption(idx) {
+  answers[currentQuestion] = idx;
+  renderQuestion();
+}
+
+function goNext() {
+  if (currentQuestion < questions.length - 1) {
+    currentQuestion++;
+    renderQuestion();
+  } else {
+    showLoading();
+  }
+}
+
+function goPrev() {
+  if (currentQuestion > 0) {
+    currentQuestion--;
+    renderQuestion();
+  } else {
+    document.getElementById('pageQuiz').classList.remove('active');
+    document.getElementById('pageCover').classList.add('active');
+  }
+}
+
+function showLoading() {
+  document.getElementById('loadingScreen').classList.add('show');
+  setTimeout(function() {
+    document.getElementById('loadingScreen').classList.remove('show');
+    document.getElementById('pageQuiz').classList.remove('active');
+    document.getElementById('pageResult').classList.add('active');
+    calculateResult();
+  }, 2000);
+}
+
+function calculateResult() {
+  var scores = {outsider: 0, clarity: 0, passion: 0, rebellion: 0, wandering: 0};
+  for (var i = 0; i < answers.length; i++) {
+    if (answers[i] >= 0) {
+      scores[questions[i].options[answers[i]].dim]++;
+    }
+  }
+
+  var sorted = [];
+  for (var key in scores) {
+    sorted.push([key, scores[key]]);
+  }
+  sorted.sort(function(a, b) { return b[1] - a[1]; });
+
+  var top1 = sorted[0][0];
+  var top2 = sorted[1][0];
+
+  var result;
+  if (sorted[1][1] >= sorted[0][1] - 2 && sorted[1][1] > 0) {
+    var comboKeys = [top1, top2];
+    comboKeys.sort();
+    var comboKey = comboKeys.join('-');
+    result = combos[comboKey] || archetypes[top1];
+  } else {
+    result = archetypes[top1];
+  }
+
+  document.getElementById('resultName').textContent = result.name;
+  document.getElementById('resultEn').textContent = result.en;
+  document.getElementById('resultQuote').textContent = result.quote;
+  document.getElementById('sectionSoul').innerHTML = '<p>' + result.soul + '</p>';
+  document.getElementById('sectionModern').innerHTML = '<p>' + result.modern + '</p>';
+  document.getElementById('sectionRx').innerHTML = '<p>' + result.rx + '</p>';
+  document.getElementById('sectionLike').innerHTML = '<p>' + result.similar + '</p>';
+
+  var bookList = document.getElementById('bookList');
+  bookList.innerHTML = '';
+  for (var j = 0; j < result.books.length; j++) {
+    var book = result.books[j];
+    var div = document.createElement('div');
+    div.className = 'book-item';
+    div.innerHTML = '<div class="book-num">' + (j + 1) + '</div>' +
+                    '<div><div class="book-name">' + book.name + '</div>' +
+                    '<div class="book-author">' + book.author + '</div></div>';
+    bookList.appendChild(div);
+  }
+
+  drawRadar(scores);
+}
+
+function drawRadar(scores) {
+  var dims = ['outsider', 'clarity', 'passion', 'rebellion', 'wandering'];
+  var labels = ['局外感', '清醒力', '燃烧度', '抗争度', '漫游度'];
+  var maxVal = Math.max(scores.outsider, scores.clarity, scores.passion, scores.rebellion, scores.wandering, 1);
+  var cx = 120, cy = 120, r = 75;
+
+  function angle(i) {
+    return Math.PI * 2 * i / 5 - Math.PI / 2;
+  }
+
+  var svg = '<defs><radialGradient id="radarFill" cx="50%" cy="50%" r="50%">' +
+            '<stop offset="0%" stop-color="#c4a574" stop-opacity="0.22"/>' +
+            '<stop offset="100%" stop-color="#c4a574" stop-opacity="0.04"/></radialGradient></defs>';
+
+  // Grid
+  for (var level = 1; level <= 4; level++) {
+    var d = '';
+    for (var i = 0; i < 5; i++) {
+      var a = angle(i);
+      var rr = r * level / 4;
+      var x = cx + rr * Math.cos(a);
+      var y = cy + rr * Math.sin(a);
+      d += (i === 0 ? 'M' : 'L') + x + ',' + y;
+    }
+    d += 'Z';
+    svg += '<path d="' + d + '" fill="none" stroke="#e5dfd3" stroke-width="0.5"/>';
+  }
+
+  // Axes
+  for (var i = 0; i < 5; i++) {
+    var a = angle(i);
+    var x = cx + r * Math.cos(a);
+    var y = cy + r * Math.sin(a);
+    svg += '<line x1="' + cx + '" y1="' + cy + '" x2="' + x + '" y2="' + y + '" stroke="#e5dfd3" stroke-width="0.5"/>';
+  }
+
+  // Data
+  var dataPath = '';
+  for (var i = 0; i < 5; i++) {
+    var a = angle(i);
+    var val = scores[dims[i]] / maxVal;
+    var rr = r * val;
+    var x = cx + rr * Math.cos(a);
+    var y = cy + rr * Math.sin(a);
+    dataPath += (i === 0 ? 'M' : 'L') + x + ',' + y;
+  }
+  dataPath += 'Z';
+  svg += '<path d="' + dataPath + '" fill="url(#radarFill)" stroke="#c4a574" stroke-width="1.8" stroke-linejoin="round"/>';
+
+  // Points and labels
+  for (var i = 0; i < 5; i++) {
+    var a = angle(i);
+    var val = scores[dims[i]] / maxVal;
+    var rr = r * val;
+    var x = cx + rr * Math.cos(a);
+    var y = cy + rr * Math.sin(a);
+    svg += '<circle cx="' + x + '" cy="' + y + '" r="3.5" fill="#c4a574" stroke="#fff" stroke-width="1.5"/>';
+
+    var lx = cx + (r + 16) * Math.cos(a);
+    var ly = cy + (r + 16) * Math.sin(a);
+    var anchor = Math.abs(Math.cos(a)) < 0.3 ? 'middle' : (Math.cos(a) > 0 ? 'start' : 'end');
+    svg += '<text x="' + lx + '" y="' + ly + '" text-anchor="' + anchor + '" dominant-baseline="middle" font-size="10" fill="#7a756d" font-family="serif">' + labels[i] + '</text>';
+  }
+
+  document.querySelector('#radarBox svg').innerHTML = svg;
+}
+
+function shareResult() {
+  var title = '我的LITERA文学人物原型是：' + document.getElementById('resultName').textContent;
+  if (navigator.share) {
+    navigator.share({title: title, text: '来测测你的文学人物原型吧！', url: location.href});
+  } else if (navigator.clipboard) {
+    navigator.clipboard.writeText(title + '
+' + location.href).then(function() {
+      alert('结果已复制到剪贴板');
+    });
+  } else {
+    alert(title);
+  }
+}
+
+function restartQuiz() {
+  document.getElementById('pageResult').classList.remove('active');
+  document.getElementById('pageCover').classList.add('active');
+  currentQuestion = 0;
+  answers = new Array(questions.length);
+  for (var i = 0; i < answers.length; i++) answers[i] = -1;
+}
+</script>
+</body>
+</html>
